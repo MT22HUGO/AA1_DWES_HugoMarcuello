@@ -20,4 +20,16 @@ public class RecetaController : ControllerBase
         var recetas = await _repository.GetAllAsync();
         return Ok(recetas);
     }
+
+    [HttpGet("{id}")]
+    public async Task <ActionResult<Receta?>> GetRecetaById(int id)
+    {
+        var receta = await _repository.GetByIdAsync(id);
+        if (receta == null)
+        {
+            return NotFound();
+        }
+        return Ok(receta);
+    }
+
 }
