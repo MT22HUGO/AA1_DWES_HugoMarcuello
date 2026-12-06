@@ -83,4 +83,16 @@ public class RecetaController : ControllerBase
         await _repository.UpdateAsync(existingReceta);
         return NoContent();
     }
+
+    [HttpDelete("{id}")]
+       public async Task<IActionResult> DeleteReceta(int id)
+       {
+           var receta = await _repository.GetByIdAsync(id);
+           if (receta == null)
+           {
+               return NotFound();
+           }
+           await _repository.DeleteAsync(id);
+           return NoContent();
+       }
 }
