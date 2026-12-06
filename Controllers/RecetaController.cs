@@ -23,7 +23,7 @@ public class RecetaController : ControllerBase
     }
 
     [HttpGet("{id}")]
-    public async Task <ActionResult<Receta?>> GetRecetaById(int id)
+    public async Task<ActionResult<Receta?>> GetRecetaById(int id)
     {
         var receta = await _repository.GetByIdAsync(id);
         if (receta == null)
@@ -34,9 +34,10 @@ public class RecetaController : ControllerBase
     }
 
     [HttpPost]
-    public async Task <ActionResult<RecetaOutDto>> CreateReceta(RecetaInDto recetaInDto)
+    public async Task<ActionResult<RecetaOutDto>> CreateReceta(RecetaInDto recetaInDto)
     {
-        var receta = new Receta {
+        var receta = new Receta
+        {
             Nombre = recetaInDto.Nombre,
             Descripcion = recetaInDto.Descripcion,
             TiempoPreparacion = recetaInDto.TiempoPreparacion,
@@ -49,7 +50,7 @@ public class RecetaController : ControllerBase
 
         var recetaOutDto = new RecetaOutDto
         {
-            Id = idReceta,            
+            Id = idReceta,
             Nombre = receta.Nombre,
             Descripcion = receta.Descripcion,
             TiempoPreparacion = receta.TiempoPreparacion,
@@ -59,6 +60,27 @@ public class RecetaController : ControllerBase
             Publicada = receta.Publicada,
             ImagenUrl = receta.ImagenUrl
         };
-        return CreatedAtAction(nameof(GetRecetaById), new {id = idReceta}, recetaOutDto);
+        return CreatedAtAction(nameof(GetRecetaById), new { id = idReceta }, recetaOutDto);
+    }
+
+    [HttpPut("{id}")]
+    public async Task<IActionResult> UpdateReceta(int id, RecetaInDto recetaInDto)
+    {
+        var existingReceta = await _repository.GetByIdAsync(id);
+        if (existingReceta == null)
+        {
+            return NotFound();
+        }
+
+        existingReceta.Nombre = recetaInDto.Nombre;
+        existingReceta.Descripcion = recetaInDto.Descripcion;
+        existingReceta.TiempoPreparacion = recetaInDto.TiempoPreparacion;
+        existingReceta.Dificultad = recetaInDto.Dificultad;
+        existingReceta.NumeroPersonas = recetaInDto.NumeroPersonas;
+        existingReceta.Publicada = recetaInDto.Publicada;
+        existingReceta.ImagenUrl = recetaInDto.ImagenUrl;
+
+        await _repository.UpdateAsync(existingReceta);
+        return NoContent();
     }
 }
