@@ -8,6 +8,6 @@ namespace AA1_DWES_HugoMarcuello.Repositories
         Task<Receta?> GetByIdAsync(int id);
         Task<int> AddAsync(Receta receta);
         Task UpdateAsync(Receta receta);
-        //Task DeleteAsync(int id);
+        Task DeleteAsync(int id);
     }
 }
