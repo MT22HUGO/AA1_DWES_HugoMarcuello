@@ -9,6 +9,9 @@ builder.Services.AddScoped<IRecetaRepository, RecetaRepository>(provider =>
 builder.Services.AddScoped<IIngredienteRepository, IngredienteRepository>(provider =>
     new IngredienteRepository(connectionString)
 );
+builder.Services.AddScoped<IPasoRepository, PasoRepository>(provider =>
+    new PasoRepository(connectionString)
+);
 
 builder.Services.AddControllers();
 builder.Services.AddSwaggerGen();
