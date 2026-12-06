@@ -1,9 +1,13 @@
 using AA1_DWES_HugoMarcuello.Repositories;
 var builder = WebApplication.CreateBuilder(args);
 
-var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
+    ?? throw new InvalidOperationException("No se encontró la cadena de conexión 'DefaultConnection'.");
 builder.Services.AddScoped<IRecetaRepository, RecetaRepository>(provider =>
     new RecetaRepository(connectionString)
+);
+builder.Services.AddScoped<IIngredienteRepository, IngredienteRepository>(provider =>
+    new IngredienteRepository(connectionString)
 );
 
 builder.Services.AddControllers();
