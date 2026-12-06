@@ -78,6 +78,30 @@ namespace AA1_DWES_HugoMarcuello.Repositories
             return receta;
         }
 
+        public async Task<int> AddAsync(Receta receta)
+        {
+            using(var connection = new SqlConnection(_connectionString))
+            {
+                await connection.OpenAsync();
+                string query = @"INSERT INTO Receta 
+                (Nombre, Descripcion, TiempoPreparacion, Dificultad, 
+                NumeroPersonas, Publicada, ImagenUrl)
+                OUTPUT INSERTED.Id
+                VALUES(@Nombre, @Descripcion, @TiempoPreparacion, @Dificultad, 
+                @NumeroPersonas, @Publicada, @ImagenUrl)";
+                using(var command = new SqlCommand(query, connection))
+                {
+                    command.Parameters.AddWithValue("@Nombre", receta.Nombre);
+                    command.Parameters.AddWithValue("@Descripcion", receta.Descripcion);
+                    command.Parameters.AddWithValue("@TiempoPreparacion", receta.TiempoPreparacion);
+                    command.Parameters.AddWithValue("@Dificultad", receta.Dificultad);
+                    command.Parameters.AddWithValue("@NumeroPersonas", receta.NumeroPersonas);
+                    command.Parameters.AddWithValue("@Publicada", receta.Publicada);
+                    command.Parameters.AddWithValue("@ImagenUrl", receta.ImagenUrl);
+                    return (int)(await command.ExecuteScalarAsync() ?? 0);
+                }
+            } 
+        }
 
     }
 }
