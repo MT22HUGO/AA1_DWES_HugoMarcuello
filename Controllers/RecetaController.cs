@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using AA1_DWES_HugoMarcuello.Models;
 using AA1_DWES_HugoMarcuello.Repositories;
+using AA1_DWES_HugoMarcuello.Dtos;
 
 namespace AA1_DWES_HugoMarcuello.Controllers;
 
@@ -32,4 +33,32 @@ public class RecetaController : ControllerBase
         return Ok(receta);
     }
 
+    [HttpPost]
+    public async Task <ActionResult<RecetaOutDto>> CreateReceta(RecetaInDto recetaInDto)
+    {
+        var receta = new Receta {
+            Nombre = recetaInDto.Nombre,
+            Descripcion = recetaInDto.Descripcion,
+            TiempoPreparacion = recetaInDto.TiempoPreparacion,
+            Dificultad = recetaInDto.Dificultad,
+            NumeroPersonas = recetaInDto.NumeroPersonas,
+            Publicada = recetaInDto.Publicada,
+            ImagenUrl = recetaInDto.ImagenUrl
+        };
+        int idReceta = await _repository.AddAsync(receta);
+
+        var recetaOutDto = new RecetaOutDto
+        {
+            Id = idReceta,            
+            Nombre = receta.Nombre,
+            Descripcion = receta.Descripcion,
+            TiempoPreparacion = receta.TiempoPreparacion,
+            Dificultad = receta.Dificultad,
+            NumeroPersonas = receta.NumeroPersonas,
+            FechaCreacion = receta.FechaCreacion,
+            Publicada = receta.Publicada,
+            ImagenUrl = receta.ImagenUrl
+        };
+        return CreatedAtAction(nameof(GetRecetaById), new {id = idReceta}, recetaOutDto);
+    }
 }

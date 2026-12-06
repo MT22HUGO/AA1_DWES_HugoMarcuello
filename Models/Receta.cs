@@ -10,5 +10,7 @@ public class Receta
     public int NumeroPersonas { get; set; }
     public DateTime FechaCreacion { get; set; }
     public bool Publicada { get; set; }
-    public string? ImagenUrl { get; set; }
+    public string? ImagenUrl { get; set; } = string.Empty;
+    
+    public Receta(){}
 }
