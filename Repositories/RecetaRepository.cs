@@ -52,7 +52,7 @@ namespace AA1_DWES_HugoMarcuello.Repositories
             {
                 await connection.OpenAsync();
                 string query = "SELECT Id, Nombre, Descripcion, TiempoPreparacion, Dificultad, NumeroPersonas, FechaCreacion, Publicada, ImagenUrl FROM Receta WHERE Id = @Id";
-                using ( var command = new SqlCommand(query, connection))
+                using (var command = new SqlCommand(query, connection))
                 {
                     command.Parameters.AddWithValue("@Id", id);
                     using (var reader = await command.ExecuteReaderAsync())
@@ -61,7 +61,7 @@ namespace AA1_DWES_HugoMarcuello.Repositories
                         {
                             receta = new Receta
                             {
-                                Id = Convert.ToInt32(reader["Id"]),               
+                                Id = Convert.ToInt32(reader["Id"]),
                                 Nombre = Convert.ToString(reader["Nombre"]) ?? "Null",
                                 Descripcion = Convert.ToString(reader["Descripcion"]) ?? "Null",
                                 TiempoPreparacion = Convert.ToInt32(reader["TiempoPreparacion"]),
@@ -73,14 +73,14 @@ namespace AA1_DWES_HugoMarcuello.Repositories
                             };
                         }
                     }
-                } 
+                }
             }
             return receta;
         }
 
         public async Task<int> AddAsync(Receta receta)
         {
-            using(var connection = new SqlConnection(_connectionString))
+            using (var connection = new SqlConnection(_connectionString))
             {
                 await connection.OpenAsync();
                 string query = @"INSERT INTO Receta 
@@ -89,7 +89,7 @@ namespace AA1_DWES_HugoMarcuello.Repositories
                 OUTPUT INSERTED.Id
                 VALUES(@Nombre, @Descripcion, @TiempoPreparacion, @Dificultad, 
                 @NumeroPersonas, @Publicada, @ImagenUrl)";
-                using(var command = new SqlCommand(query, connection))
+                using (var command = new SqlCommand(query, connection))
                 {
                     command.Parameters.AddWithValue("@Nombre", receta.Nombre);
                     command.Parameters.AddWithValue("@Descripcion", receta.Descripcion);
@@ -100,7 +100,40 @@ namespace AA1_DWES_HugoMarcuello.Repositories
                     command.Parameters.AddWithValue("@ImagenUrl", receta.ImagenUrl);
                     return (int)(await command.ExecuteScalarAsync() ?? 0);
                 }
-            } 
+            }
+        }
+
+        public async Task UpdateAsync(Receta receta)
+        {
+            try
+            {
+                using (var connection = new SqlConnection(_connectionString))
+                {
+                    await connection.OpenAsync();
+
+                    string query = @"UPDATE Receta SET Nombre = @Nombre, Descripcion = @Descripcion,
+                    TiempoPreparacion = @TiempoPreparacion, Dificultad = @Dificultad,
+                    NumeroPersonas = @NumeroPersonas, Publicada = @Publicada,
+                    ImagenUrl = @ImagenUrl WHERE Id = @Id";
+                    using (var command = new SqlCommand(query, connection))
+                    {
+                        command.Parameters.AddWithValue("@Id", receta.Id);
+                        command.Parameters.AddWithValue("@Nombre", receta.Nombre);
+                        command.Parameters.AddWithValue("@Descripcion", receta.Descripcion);
+                        command.Parameters.AddWithValue("@TiempoPreparacion", receta.TiempoPreparacion);
+                        command.Parameters.AddWithValue("@Dificultad", receta.Dificultad);
+                        command.Parameters.AddWithValue("@NumeroPersonas", receta.NumeroPersonas);
+                        command.Parameters.AddWithValue("@Publicada", receta.Publicada);
+                        command.Parameters.AddWithValue("@ImagenUrl", receta.ImagenUrl);
+
+                        await command.ExecuteNonQueryAsync();
+                    }
+                }
+            }
+            catch (SqlException ex)
+            {
+                Console.WriteLine($"Error SQL: {ex.Message}");
+            }
         }
 
     }
