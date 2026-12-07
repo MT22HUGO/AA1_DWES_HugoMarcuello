@@ -10,10 +10,12 @@ namespace AA1_DWES_HugoMarcuello.Controllers;
 public class PasoController : ControllerBase
 {
     private readonly IPasoRepository _repository;
+    private readonly IRecetaRepository _recetaRepository;
 
-    public PasoController(IPasoRepository repository)
+    public PasoController(IPasoRepository repository, IRecetaRepository recetaRepository)
     {
         _repository = repository;
+        _recetaRepository = recetaRepository;
     }
 
     [HttpGet]
@@ -38,6 +40,11 @@ public class PasoController : ControllerBase
     [HttpPost]
     public async Task<ActionResult<PasoOutDto>> CreatePaso(PasoInDto pasoInDto)
     {
+        if (await _recetaRepository.GetByIdAsync(pasoInDto.RecetaId) == null)
+        {
+            return NotFound();
+        }
+
         var paso = new Paso
         {
             RecetaId = pasoInDto.RecetaId,
@@ -64,6 +71,11 @@ public class PasoController : ControllerBase
     {
         var existingPaso = await _repository.GetByIdAsync(id);
         if (existingPaso == null)
+        {
+            return NotFound();
+        }
+
+        if (await _recetaRepository.GetByIdAsync(pasoInDto.RecetaId) == null)
         {
             return NotFound();
         }
