@@ -81,6 +81,53 @@ public class RecetaController : ControllerBase
         return Ok(recetas);
     }
 
+    [HttpGet("estadisticas")]
+    public async Task<IActionResult> GetEstadisticas()
+    {
+        var recetas = await _repository.GetAllAsync();
+
+        return Ok(new
+        {
+            totalRecetas = recetas.Count,
+            tiempoPromedio = recetas.Count == 0 ? (double?)null : recetas.Average(receta => receta.TiempoPreparacion),
+            tiempoMinimo = recetas.Count == 0 ? (int?)null : recetas.Min(receta => receta.TiempoPreparacion),
+            tiempoMaximo = recetas.Count == 0 ? (int?)null : recetas.Max(receta => receta.TiempoPreparacion),
+        });
+    }
+
+    [HttpGet("{id:int}/estadisticas")]
+    public async Task<IActionResult> GetEstadisticasByRecetaId(int id)
+    {
+        if (await _repository.GetByIdAsync(id) == null)
+        {
+            return NotFound();
+        }
+
+        var valoraciones = (await _valoracionRepository.GetAllAsync())
+            .Where(valoracion => valoracion.RecetaId == id)
+            .ToList();
+        var pasos = (await _pasoRepository.GetAllAsync()).Count(paso => paso.RecetaId == id);
+        var ingredientes = (await _recetaIngredienteRepository.GetAllAsync())
+            .Count(ingrediente => ingrediente.RecetaId == id);
+
+        return Ok(new
+        {
+            recetaId = id,
+            totalValoraciones = valoraciones.Count,
+            puntuacionPromedio = valoraciones.Count == 0
+                ? (double?)null
+                : valoraciones.Average(valoracion => valoracion.Puntuacion),
+            puntuacionMinima = valoraciones.Count == 0
+                ? (int?)null
+                : valoraciones.Min(valoracion => valoracion.Puntuacion),
+            puntuacionMaxima = valoraciones.Count == 0
+                ? (int?)null
+                : valoraciones.Max(valoracion => valoracion.Puntuacion),
+            totalPasos = pasos,
+            totalIngredientes = ingredientes
+        });
+    }
+
     [HttpGet("{id:int}/pasos")]
     public async Task<ActionResult<List<Paso>>> GetPasosByRecetaId(int id)
     {
