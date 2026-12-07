@@ -7,9 +7,9 @@ CREATE TABLE Receta (
     Id INT IDENTITY(1,1) PRIMARY KEY,
     Nombre NVARCHAR(150) NOT NULL,
     Descripcion NVARCHAR(MAX) NOT NULL,
-    TiempoPreparacion INT NOT NULL,
-    Dificultad INT NOT NULL,
-    NumeroPersonas INT NOT NULL,
+    TiempoPreparacion INT NOT NULL CHECK (TiempoPreparacion > 0),
+    Dificultad INT NOT NULL CHECK (Dificultad BETWEEN 0 AND 2),
+    NumeroPersonas INT NOT NULL CHECK (NumeroPersonas > 0),
     FechaCreacion DATETIME2 NOT NULL DEFAULT GETDATE(),
     Publicada BIT NOT NULL DEFAULT 1,
     ImagenUrl NVARCHAR(500) NULL
@@ -25,7 +25,7 @@ CREATE TABLE RecetaIngrediente (
     Id INT IDENTITY(1,1) PRIMARY KEY,
     RecetaId INT NOT NULL,
     IngredienteId INT NOT NULL,
-    Cantidad DECIMAL(10,2) NOT NULL,
+    Cantidad DECIMAL(10,2) NOT NULL CHECK (Cantidad BETWEEN 0.01 AND 999.99),
     Unidad NVARCHAR(50) NOT NULL,
     CONSTRAINT FK_RI_Receta FOREIGN KEY (RecetaId) REFERENCES Receta(Id) ON DELETE CASCADE,
     CONSTRAINT FK_RI_Ingrediente FOREIGN KEY (IngredienteId) REFERENCES Ingrediente(Id)
@@ -34,9 +34,9 @@ CREATE TABLE RecetaIngrediente (
 CREATE TABLE Paso (
     Id INT IDENTITY(1,1) PRIMARY KEY,
     RecetaId INT NOT NULL,
-    NumeroPaso INT NOT NULL,
+    NumeroPaso INT NOT NULL CHECK (NumeroPaso > 0),
     Instrucciones NVARCHAR(MAX) NOT NULL,
-    TiempoEstimado INT NOT NULL,
+    TiempoEstimado INT NOT NULL CHECK (TiempoEstimado > 0),
     CONSTRAINT FK_Paso_Receta FOREIGN KEY (RecetaId) REFERENCES Receta(Id) ON DELETE CASCADE
 );
 
@@ -53,7 +53,7 @@ CREATE TABLE Valoracion (
 -- Recetas
 INSERT INTO Receta (Nombre, Descripcion, TiempoPreparacion, Dificultad, NumeroPersonas, Publicada, ImagenUrl)
 VALUES
-('Tortilla de patatas', 'Clásica tortilla española jugosa con cebolla.', 35, 1, 0, 0, 'https://ejemplo.com/tortilla.jpg'),
+('Tortilla de patatas', 'Clásica tortilla española jugosa con cebolla.', 35, 1, 4, 0, 'https://ejemplo.com/tortilla.jpg'),
 ('Salmorejo cordobés', 'Crema fría tradicional de tomate y pan.', 15, 2, 4, 1, 'https://ejemplo.com/salmorejo.jpg'),
 ('Espaguetis a la carbonara', 'Pasta italiana con huevo, queso parmesano y bacon.', 25, 0, 2, 1, 'https://ejemplo.com/carbonara.jpg'),
 ('Ensalada César', 'Ensalada fresca con pollo, lechuga y salsa César.', 20, 0, 2, 1, 'https://ejemplo.com/cesar.jpg'),

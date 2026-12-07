@@ -10,10 +10,17 @@ namespace AA1_DWES_HugoMarcuello.Controllers;
 public class RecetaIngredienteController : ControllerBase
 {
     private readonly IRecetaIngredienteRepository _repository;
+    private readonly IRecetaRepository _recetaRepository;
+    private readonly IIngredienteRepository _ingredienteRepository;
 
-    public RecetaIngredienteController(IRecetaIngredienteRepository repository)
+    public RecetaIngredienteController(
+        IRecetaIngredienteRepository repository,
+        IRecetaRepository recetaRepository,
+        IIngredienteRepository ingredienteRepository)
     {
         _repository = repository;
+        _recetaRepository = recetaRepository;
+        _ingredienteRepository = ingredienteRepository;
     }
 
     [HttpGet]
@@ -39,6 +46,12 @@ public class RecetaIngredienteController : ControllerBase
     public async Task<ActionResult<RecetaIngredienteOutDto>> CreateRecetaIngrediente(
         RecetaIngredienteInDto recetaIngredienteInDto)
     {
+        if (await _recetaRepository.GetByIdAsync(recetaIngredienteInDto.RecetaId) == null
+            || await _ingredienteRepository.GetByIdAsync(recetaIngredienteInDto.IngredienteId) == null)
+        {
+            return NotFound();
+        }
+
         var recetaIngrediente = new RecetaIngrediente
         {
             RecetaId = recetaIngredienteInDto.RecetaId,
@@ -49,6 +62,11 @@ public class RecetaIngredienteController : ControllerBase
 
         int idRecetaIngrediente = await _repository.AddAsync(recetaIngrediente);
         var createdRecetaIngrediente = await _repository.GetByIdAsync(idRecetaIngrediente);
+        if (createdRecetaIngrediente == null)
+        {
+            return Problem("No se pudo recuperar la relación recién creada.");
+        }
+
         var recetaIngredienteOutDto = new RecetaIngredienteOutDto
         {
             Id = createdRecetaIngrediente.Id,
@@ -67,6 +85,12 @@ public class RecetaIngredienteController : ControllerBase
     {
         var existingRecetaIngrediente = await _repository.GetByIdAsync(id);
         if (existingRecetaIngrediente == null)
+        {
+            return NotFound();
+        }
+
+        if (await _recetaRepository.GetByIdAsync(recetaIngredienteInDto.RecetaId) == null
+            || await _ingredienteRepository.GetByIdAsync(recetaIngredienteInDto.IngredienteId) == null)
         {
             return NotFound();
         }

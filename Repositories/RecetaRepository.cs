@@ -105,36 +105,30 @@ namespace AA1_DWES_HugoMarcuello.Repositories
 
         public async Task UpdateAsync(Receta receta)
         {
-            try
+            using (var connection = new SqlConnection(_connectionString))
             {
-                using (var connection = new SqlConnection(_connectionString))
-                {
-                    await connection.OpenAsync();
+                await connection.OpenAsync();
 
-                    string query = @"UPDATE Receta SET Nombre = @Nombre, Descripcion = @Descripcion,
+                string query = @"UPDATE Receta SET Nombre = @Nombre, Descripcion = @Descripcion,
                     TiempoPreparacion = @TiempoPreparacion, Dificultad = @Dificultad,
                     NumeroPersonas = @NumeroPersonas, Publicada = @Publicada,
                     ImagenUrl = @ImagenUrl WHERE Id = @Id";
-                    using (var command = new SqlCommand(query, connection))
-                    {
-                        command.Parameters.AddWithValue("@Id", receta.Id);
-                        command.Parameters.AddWithValue("@Nombre", receta.Nombre);
-                        command.Parameters.AddWithValue("@Descripcion", receta.Descripcion);
-                        command.Parameters.AddWithValue("@TiempoPreparacion", receta.TiempoPreparacion);
-                        command.Parameters.AddWithValue("@Dificultad", receta.Dificultad);
-                        command.Parameters.AddWithValue("@NumeroPersonas", receta.NumeroPersonas);
-                        command.Parameters.AddWithValue("@Publicada", receta.Publicada);
-                        command.Parameters.AddWithValue("@ImagenUrl", receta.ImagenUrl);
+                using (var command = new SqlCommand(query, connection))
+                {
+                    command.Parameters.AddWithValue("@Id", receta.Id);
+                    command.Parameters.AddWithValue("@Nombre", receta.Nombre);
+                    command.Parameters.AddWithValue("@Descripcion", receta.Descripcion);
+                    command.Parameters.AddWithValue("@TiempoPreparacion", receta.TiempoPreparacion);
+                    command.Parameters.AddWithValue("@Dificultad", receta.Dificultad);
+                    command.Parameters.AddWithValue("@NumeroPersonas", receta.NumeroPersonas);
+                    command.Parameters.AddWithValue("@Publicada", receta.Publicada);
+                    command.Parameters.AddWithValue("@ImagenUrl", receta.ImagenUrl);
 
-                        await command.ExecuteNonQueryAsync();
-                    }
+                    await command.ExecuteNonQueryAsync();
                 }
             }
-            catch (SqlException ex)
-            {
-                Console.WriteLine($"Error SQL: {ex.Message}");
-            }
         }
+
 
         public async Task DeleteAsync(int id)
         {

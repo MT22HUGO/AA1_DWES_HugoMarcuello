@@ -17,7 +17,7 @@ public class RecetaInDto
 
     [Required(ErrorMessage = "La dificultad es obligatoria")]
     [Range(0, 2, ErrorMessage = "La dificultad debe estar entre 0 y 2")]
-    public Dificultad Dificultad { get; set; }
+    public required Dificultad Dificultad { get; set; }
 
     [Required(ErrorMessage = "El número de personas es obligatorio")]
     [Range(1, int.MaxValue, ErrorMessage = "El número de personas debe ser mayor que 0")]
