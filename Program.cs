@@ -15,6 +15,9 @@ builder.Services.AddScoped<IPasoRepository, PasoRepository>(provider =>
 builder.Services.AddScoped<IValoracionRepository, ValoracionRepository>(provider =>
     new ValoracionRepository(connectionString)
 );
+builder.Services.AddScoped<IRecetaIngredienteRepository, RecetaIngredienteRepository>(provider =>
+    new RecetaIngredienteRepository(connectionString)
+);
 
 builder.Services.AddControllers();
 builder.Services.AddSwaggerGen();
