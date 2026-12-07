@@ -8,5 +8,5 @@ public class RecetaIngrediente
     public decimal Cantidad { get; set; }
     public string Unidad { get; set; } = string.Empty;
 
-    public string? NombreIngrediente { get; set; }
+    public string? NombreIngrediente { get; set; } = string.Empty;
 }
