@@ -1,0 +1,554 @@
+{
+  "info": {
+    "_postman_id": "d51a8fd6-771f-4d7f-9ee3-cadeaa278b43",
+    "name": "API Recetas - AA1 DWES",
+    "description": "Colección para probar los endpoints de recetas, ingredientes, pasos, relaciones y valoraciones. Para ejecutar todos los casos en orden, usa Collection Runner: se crean datos de prueba y sus IDs se guardan automáticamente. Al final se eliminan los datos creados.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "version": "1.0.0"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:9003",
+      "type": "string"
+    },
+    {
+      "key": "recipeId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "ingredientId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "stepId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "recipeIngredientId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "ratingId",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "pm.test('La respuesta HTTP indica éxito', function () {",
+          "    pm.expect(pm.response.code).to.be.within(200, 299);",
+          "});"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "Recetas",
+      "item": [
+        {
+          "name": "Listar recetas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/Receta"
+          }
+        },
+        {
+          "name": "Filtrar y ordenar recetas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/Receta?nombre=prueba&dificultad=1&ordenarPor=tiempoPreparacion&direccion=asc"
+          }
+        },
+        {
+          "name": "Estadísticas de recetas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/Receta/estadisticas"
+          }
+        },
+        {
+          "name": "Crear receta de prueba",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('La receta se crea y se guarda su ID', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.id).to.be.a('number');",
+                  "    pm.collectionVariables.set('recipeId', body.id);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Receta de prueba Postman\",\n  \"descripcion\": \"Registro generado por la colección de Postman\",\n  \"tiempoPreparacion\": 30,\n  \"dificultad\": 1,\n  \"numeroPersonas\": 2,\n  \"publicada\": false,\n  \"imagenUrl\": \"https://example.com/receta-prueba.jpg\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/Receta"
+          }
+        },
+        {
+          "name": "Obtener receta creada",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/Receta/{{recipeId}}"
+          }
+        },
+        {
+          "name": "Actualizar receta creada",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Receta de prueba Postman actualizada\",\n  \"descripcion\": \"Receta actualizada desde Postman\",\n  \"tiempoPreparacion\": 35,\n  \"dificultad\": 2,\n  \"numeroPersonas\": 3,\n  \"publicada\": false,\n  \"imagenUrl\": \"https://example.com/receta-prueba.jpg\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/Receta/{{recipeId}}"
+          }
+        },
+        {
+          "name": "Listar pasos de la receta",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/Receta/{{recipeId}}/pasos"
+          }
+        },
+        {
+          "name": "Listar ingredientes de la receta",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/Receta/{{recipeId}}/ingredientes"
+          }
+        },
+        {
+          "name": "Listar valoraciones de la receta",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/Receta/{{recipeId}}/valoraciones"
+          }
+        },
+        {
+          "name": "Estadísticas de la receta",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/Receta/{{recipeId}}/estadisticas"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Ingredientes",
+      "item": [
+        {
+          "name": "Listar ingredientes",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/Ingrediente"
+          }
+        },
+        {
+          "name": "Crear ingrediente de prueba",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('El ingrediente se crea y se guarda su ID', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.id).to.be.a('number');",
+                  "    pm.collectionVariables.set('ingredientId', body.id);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Ingrediente de prueba Postman\",\n  \"descripcion\": \"Ingrediente generado por la colección\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/Ingrediente"
+          }
+        },
+        {
+          "name": "Obtener ingrediente creado",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/Ingrediente/{{ingredientId}}"
+          }
+        },
+        {
+          "name": "Actualizar ingrediente creado",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Ingrediente de prueba Postman actualizado\",\n  \"descripcion\": \"Ingrediente actualizado desde Postman\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/Ingrediente/{{ingredientId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Pasos",
+      "item": [
+        {
+          "name": "Listar pasos",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/Paso"
+          }
+        },
+        {
+          "name": "Crear paso de prueba",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('El paso se crea y se guarda su ID', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.id).to.be.a('number');",
+                  "    pm.collectionVariables.set('stepId', body.id);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"recetaId\": {{recipeId}},\n  \"numeroPaso\": 1,\n  \"instrucciones\": \"Mezclar los ingredientes de prueba\",\n  \"tiempoEstimado\": 10\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/Paso"
+          }
+        },
+        {
+          "name": "Obtener paso creado",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/Paso/{{stepId}}"
+          }
+        },
+        {
+          "name": "Actualizar paso creado",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"recetaId\": {{recipeId}},\n  \"numeroPaso\": 1,\n  \"instrucciones\": \"Mezclar y cocinar los ingredientes\",\n  \"tiempoEstimado\": 15\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/Paso/{{stepId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Relaciones receta-ingrediente",
+      "item": [
+        {
+          "name": "Listar relaciones",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/RecetaIngrediente"
+          }
+        },
+        {
+          "name": "Crear relación de prueba",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('La relación se crea y se guarda su ID', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.id).to.be.a('number');",
+                  "    pm.collectionVariables.set('recipeIngredientId', body.id);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"recetaId\": {{recipeId}},\n  \"ingredienteId\": {{ingredientId}},\n  \"cantidad\": 2.5,\n  \"unidad\": \"gramos\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/RecetaIngrediente"
+          }
+        },
+        {
+          "name": "Obtener relación creada",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/RecetaIngrediente/{{recipeIngredientId}}"
+          }
+        },
+        {
+          "name": "Actualizar relación creada",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"recetaId\": {{recipeId}},\n  \"ingredienteId\": {{ingredientId}},\n  \"cantidad\": 3,\n  \"unidad\": \"gramos\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/RecetaIngrediente/{{recipeIngredientId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Valoraciones",
+      "item": [
+        {
+          "name": "Listar valoraciones",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/Valoracion"
+          }
+        },
+        {
+          "name": "Crear valoración de prueba",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('La valoración se crea y se guarda su ID', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.id).to.be.a('number');",
+                  "    pm.collectionVariables.set('ratingId', body.id);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"recetaId\": {{recipeId}},\n  \"puntuacion\": 5,\n  \"comentario\": \"Valoración de prueba desde Postman\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/Valoracion"
+          }
+        },
+        {
+          "name": "Obtener valoración creada",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/Valoracion/{{ratingId}}"
+          }
+        },
+        {
+          "name": "Actualizar valoración creada",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"recetaId\": {{recipeId}},\n  \"puntuacion\": 4,\n  \"comentario\": \"Valoración actualizada desde Postman\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/Valoracion/{{ratingId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Limpieza de datos de prueba",
+      "item": [
+        {
+          "name": "Eliminar paso creado",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/Paso/{{stepId}}"
+          }
+        },
+        {
+          "name": "Eliminar relación creada",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/RecetaIngrediente/{{recipeIngredientId}}"
+          }
+        },
+        {
+          "name": "Eliminar valoración creada",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/Valoracion/{{ratingId}}"
+          }
+        },
+        {
+          "name": "Eliminar ingrediente creado",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/Ingrediente/{{ingredientId}}"
+          }
+        },
+        {
+          "name": "Eliminar receta creada",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/Receta/{{recipeId}}"
+          }
+        }
+      ]
+    }
+  ]
+}
