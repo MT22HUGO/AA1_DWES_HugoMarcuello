@@ -10,16 +10,111 @@ namespace AA1_DWES_HugoMarcuello.Controllers;
 public class RecetaController : ControllerBase
 {
     private readonly IRecetaRepository _repository;
-    public RecetaController(IRecetaRepository repository)
+    private readonly IPasoRepository _pasoRepository;
+    private readonly IValoracionRepository _valoracionRepository;
+    private readonly IRecetaIngredienteRepository _recetaIngredienteRepository;
+
+    public RecetaController(
+        IRecetaRepository repository,
+        IPasoRepository pasoRepository,
+        IValoracionRepository valoracionRepository,
+        IRecetaIngredienteRepository recetaIngredienteRepository)
     {
         _repository = repository;
+        _pasoRepository = pasoRepository;
+        _valoracionRepository = valoracionRepository;
+        _recetaIngredienteRepository = recetaIngredienteRepository;
     }
 
     [HttpGet]
-    public async Task<ActionResult<List<Receta>>> GetRecetas()
+    public async Task<ActionResult<List<Receta>>> GetRecetas(
+        [FromQuery] string? nombre,
+        [FromQuery] Dificultad? dificultad,
+        [FromQuery] string ordenarPor = "nombre",
+        [FromQuery] string direccion = "asc")
     {
+        if (dificultad.HasValue && !Enum.IsDefined(typeof(Dificultad), dificultad.Value))
+        {
+            return BadRequest("La dificultad debe ser 0, 1 o 2.");
+        }
+
+        if (!string.Equals(ordenarPor, "nombre", StringComparison.OrdinalIgnoreCase)
+            && !string.Equals(ordenarPor, "tiempoPreparacion", StringComparison.OrdinalIgnoreCase))
+        {
+            return BadRequest("Ordena por 'nombre' o 'tiempoPreparacion'.");
+        }
+
+        if (!string.Equals(direccion, "asc", StringComparison.OrdinalIgnoreCase)
+            && !string.Equals(direccion, "desc", StringComparison.OrdinalIgnoreCase))
+        {
+            return BadRequest("La dirección debe ser 'asc' o 'desc'.");
+        }
+
         var recetas = await _repository.GetAllAsync();
+
+        if (!string.IsNullOrWhiteSpace(nombre))
+        {
+            recetas = recetas
+                .Where(receta => receta.Nombre.Contains(nombre, StringComparison.OrdinalIgnoreCase))
+                .ToList();
+        }
+
+        if (dificultad.HasValue)
+        {
+            recetas = recetas.Where(receta => receta.Dificultad == dificultad.Value).ToList();
+        }
+
+        var descendente = string.Equals(direccion, "desc", StringComparison.OrdinalIgnoreCase);
+        if (string.Equals(ordenarPor, "nombre", StringComparison.OrdinalIgnoreCase))
+        {
+            recetas = descendente
+                ? recetas.OrderByDescending(receta => receta.Nombre).ToList()
+                : recetas.OrderBy(receta => receta.Nombre).ToList();
+        }
+        else
+        {
+            recetas = descendente
+                ? recetas.OrderByDescending(receta => receta.TiempoPreparacion).ToList()
+                : recetas.OrderBy(receta => receta.TiempoPreparacion).ToList();
+        }
+
         return Ok(recetas);
+    }
+
+    [HttpGet("{id:int}/pasos")]
+    public async Task<ActionResult<List<Paso>>> GetPasosByRecetaId(int id)
+    {
+        if (await _repository.GetByIdAsync(id) == null)
+        {
+            return NotFound();
+        }
+
+        var pasos = await _pasoRepository.GetAllAsync();
+        return Ok(pasos.Where(paso => paso.RecetaId == id).ToList());
+    }
+
+    [HttpGet("{id:int}/valoraciones")]
+    public async Task<ActionResult<List<Valoracion>>> GetValoracionesByRecetaId(int id)
+    {
+        if (await _repository.GetByIdAsync(id) == null)
+        {
+            return NotFound();
+        }
+
+        var valoraciones = await _valoracionRepository.GetAllAsync();
+        return Ok(valoraciones.Where(valoracion => valoracion.RecetaId == id).ToList());
+    }
+
+    [HttpGet("{id:int}/ingredientes")]
+    public async Task<ActionResult<List<RecetaIngrediente>>> GetIngredientesByRecetaId(int id)
+    {
+        if (await _repository.GetByIdAsync(id) == null)
+        {
+            return NotFound();
+        }
+
+        var ingredientes = await _recetaIngredienteRepository.GetAllAsync();
+        return Ok(ingredientes.Where(ingrediente => ingrediente.RecetaId == id).ToList());
     }
 
     [HttpGet("{id}")]
