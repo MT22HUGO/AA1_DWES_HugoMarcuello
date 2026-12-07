@@ -10,10 +10,12 @@ namespace AA1_DWES_HugoMarcuello.Controllers;
 public class ValoracionController : ControllerBase
 {
     private readonly IValoracionRepository _repository;
+    private readonly IRecetaRepository _recetaRepository;
 
-    public ValoracionController(IValoracionRepository repository)
+    public ValoracionController(IValoracionRepository repository, IRecetaRepository recetaRepository)
     {
         _repository = repository;
+        _recetaRepository = recetaRepository;
     }
 
     [HttpGet]
@@ -38,6 +40,11 @@ public class ValoracionController : ControllerBase
     [HttpPost]
     public async Task<ActionResult<ValoracionOutDto>> CreateValoracion(ValoracionInDto valoracionInDto)
     {
+        if (await _recetaRepository.GetByIdAsync(valoracionInDto.RecetaId) == null)
+        {
+            return NotFound();
+        }
+
         var valoracion = new Valoracion
         {
             RecetaId = valoracionInDto.RecetaId,
@@ -63,6 +70,11 @@ public class ValoracionController : ControllerBase
     {
         var existingValoracion = await _repository.GetByIdAsync(id);
         if (existingValoracion == null)
+        {
+            return NotFound();
+        }
+
+        if (await _recetaRepository.GetByIdAsync(valoracionInDto.RecetaId) == null)
         {
             return NotFound();
         }
