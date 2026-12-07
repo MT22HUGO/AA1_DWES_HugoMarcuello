@@ -21,7 +21,10 @@ builder.Services.AddScoped<IRecetaIngredienteRepository, RecetaIngredienteReposi
 
 builder.Services.AddControllers();
 builder.Services.AddSwaggerGen();
+builder.Services.AddProblemDetails();
 var app = builder.Build();
+
+app.UseExceptionHandler();
 
 if (app.Environment.IsDevelopment())
 {
